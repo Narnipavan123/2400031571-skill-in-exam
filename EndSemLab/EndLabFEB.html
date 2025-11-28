@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Protected Dashboard</title>
+
+  <!-- React and ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!-- React Router -->
+  <script crossorigin src="https://unpkg.com/react-router-dom@6/umd/react-router-dom.development.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+
+    const { BrowserRouter, Routes, Route, Navigate, useNavigate } = ReactRouterDOM;
+
+    /* ---------------------------
+        SIMPLE AUTHENTICATION
+    --------------------------- */
+    const auth = {
+      isAuthenticated: false,
+      login(cb) {
+        this.isAuthenticated = true;
+        cb();
+      },
+      logout(cb) {
+        this.isAuthenticated = false;
+        cb();
+      }
+    };
+
+    /* ---------------------------
+          PROTECTED ROUTE
+    --------------------------- */
+    function ProtectedRoute({ children }) {
+      return auth.isAuthenticated ? children : <Navigate to="/login" />;
+    }
+
+    /* ---------------------------
+              LOGIN PAGE
+    --------------------------- */
+    function Login() {
+      const navigate = useNavigate();
+
+      function handleLogin() {
+        auth.login(() => navigate("/dashboard"));
+      }
+
+      return (
+        <div>
+          <h2>Login Page</h2>
+          <button onClick={handleLogin}>Login</button>
+        </div>
+      );
+    }
+
+    /* ---------------------------
+            DASHBOARD PAGE
+    --------------------------- */
+    function Dashboard() {
+      const navigate = useNavigate();
+
+      function handleLogout() {
+        auth.logout(() => navigate("/login"));
+      }
+
+      return (
+        <div>
+          <h2>Welcome to the Dashboard</h2>
+          <button onClick={handleLogout}>Logout</button>
+        </div>
+      );
+    }
+
+    /* ---------------------------
+                APP
+    --------------------------- */
+    function App() {
+      return (
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="*" element={<Navigate to="/login" />} />
+          </Routes>
+        </BrowserRouter>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+  </script>
+
+  <!-- Babel compiler for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+</body>
+</html>
